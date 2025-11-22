@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WalkFlow USF</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+        }
+
+        html {
+            background-color: #000000;
+        }
+
+        header {
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .usf-logo {
+            height: 60px;
+            width: auto;
+            display: block;
+        }
+
+        main {
+            margin-top: 100px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tree-image {
+            margin-top: 60px;
+            margin-bottom: 40px;
+            max-width: 400px;
+            height: auto;
+        }
+
+        .weather-widget {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            margin: 20px 0;
+        }
+
+        .weather-widget h3 {
+            margin: 0 0 20px 0;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .weather-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .weather-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .weather-label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .weather-value {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .datetime {
+            font-size: 18px;
+        }
+
+        .loading {
+            color: rgba(255, 255, 255, 0.4);
+            font-style: italic;
+        }
+
+        .error {
+            color: #ef5350;
+            font-size: 14px;
+        }
+        .map-container {
+            width: 100%;
+            max-width: 900px;
+            height: 500px;
+            margin: 20px 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .route-controls {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 900px;
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .route-summary {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            color: #fff;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .route-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .route-selector select,
+        .route-selector button {
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .route-selector select {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .route-selector button:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .chat-widget {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            margin: 40px 0 20px 0;
+        }
+
+        .chat-widget h3 {
+            margin: 0 0 20px 0;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        #chatWindow {
+            height: 300px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        #chatInput {
+            flex-grow: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        #chatInput::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        #chatInput:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        #sendMessageButton {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #sendMessageButton:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .chat-message {
+            padding: 8px 12px;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .user-message {
+            background-color: #006747; /* USF Green */
+            align-self: flex-end;
+            color: #fff;
+        }
+
+        .bot-message {
+            background-color: rgba(255, 255, 255, 0.1);
+            align-self: flex-start;
+            color: #fff;
+        }
+    </style>
+    <!-- Google Maps API -->
+    <script 
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBXCMRjMJsG1Bmd_NYpLF5_xmOXwuWvlD4&libraries=geometry,marker&callback=initMap"
+        async
+        defer
+        loading="async"
+    ></script>
+    <!-- Global initMap for Google Maps callback -->
+    <script>
+        // Global function for Google Maps callback
+        window.initMap = function() {
+            // This will be overridden by the module script
+            if (window.mapInitCallback) {
+                window.mapInitCallback();
+            }
+        };
+    </script>
+</head>
+<body>
+    <header>
+        <img src="assets/usf.png" alt="USF Logo" class="usf-logo">
+    </header>
+    <main>
+        <img src="assets/tree.png" alt="Tree" class="tree-image">
+        
+        <div class="weather-widget">
+            <h3>Weather</h3>
+            <div class="weather-grid">
+                <div class="weather-item">
+                    <span class="weather-label">Temperature</span>
+                    <span class="weather-value temperature" id="temperature">--</span>
+                </div>
+                <div class="weather-item">
+                    <span class="weather-label">Humidity</span>
+                    <span class="weather-value humidity" id="humidity">--</span>
+                </div>
+                <div class="weather-item">
+                    <span class="weather-label">Date & Time</span>
+                    <span class="weather-value datetime" id="datetime">--</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="route-controls">
+            <h3>Route Planner</h3>
+            <div class="route-selector">
+                <select id="journeySelect">
+                    <option value="jp_to_library">Juniper-Poplar Housing to Library</option>
+                    <option value="jp_to_rec">Juniper-Poplar Housing to Rec Center</option>
+                    <option value="enb_to_library">Engineering Building to Library</option>
+                    <option value="muma_to_library">MUMA to Library</option>
+                </select>
+                <select id="modeSelect">
+                    <option value="mostSafe">Most Safe</option>
+                    <option value="mostEfficient">Most Efficient</option>
+                    <option value="mostComfortable">Most Comfortable</option>
+                </select>
+                <button id="findRouteBtn">Find Route</button>
+            </div>
+            <div class="route-summary" id="routeSummary">
+                Select a route and mode to see your personalized route description.
+            </div>
+        </div>
+
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+
+        <div class="chat-widget">
+            <h3>Campus Assistant (Ask Gemini)</h3>
+            <div id="chatWindow">
+                <p class="chat-message bot-message">Hello! I can help you with USF routing questions. Try asking: "Which route is safest at 8 PM?"</p>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Ask your question...">
+                <button id="sendMessageButton">Send</button>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        // ============================================================================
+        // SECURITY WARNING: API KEYS EXPOSED IN CLIENT-SIDE CODE
+        // ============================================================================
+        // ⚠️  CRITICAL: These API keys are visible in the browser and can be extracted.
+        // ⚠️  For production deployment, you MUST:
+        //     1. Move API calls to a secure backend server
+        //     2. Use environment variables for API keys
+        //     3. Implement API key restrictions in Google Cloud Console
+        //     4. Never commit API keys to public repositories
+        //     5. Consider using API key restrictions (domain/IP whitelisting)
+        // ============================================================================
+        
+        // Import Gemini API
+        import { GoogleGenerativeAI } from '@google/generative-ai';
+
+        // Initialize the Gemini Client
+        const GEMINI_API_KEY = "AIzaSyDQsunOvvgNizLU9rFTgTh31_qOaniiC3c"; // Gemini API key
+        const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+
+        // Default location (Tampa, FL - USF area)
+        const DEFAULT_LAT = 28.0600;
+        const DEFAULT_LON = -82.4150;
+        
+        // USF Tampa Route Data with accurate coordinates
+        // WARNING: API keys are exposed in client-side code. For production, move to secure backend.
+        const WALKFLOW_DATA = {
+            segments: {
+                seg_jp_core_exposed: {
+                    id: 'seg_jp_core_exposed',
+                    name: 'Juniper-Poplar Housing to Core Walkway - Direct/Exposed',
+                    start: { lat: 28.0645, lng: -82.4170 },
+                    end: { lat: 28.0620, lng: -82.4150 },
+                    pathCoords: [
+                        { lat: 28.0645, lng: -82.4170 },
+                        { lat: 28.0635, lng: -82.4160 },
+                        { lat: 28.0620, lng: -82.4150 }
+                    ],
+                    efficiency: 1.0,
+                    heat: 8.5,
+                    safety: 2.0,
+                    time_minutes: 3.5,
+                    safetyScore_day: 6.5,
+                    safetyScore_night: 9.5,
+                    heatScore_day: 9.0,
+                    heatScore_night: 4.0
+                },
+                seg_jp_core_shaded: {
+                    id: 'seg_jp_core_shaded',
+                    name: 'Juniper-Poplar Housing to Core Walkway - Shaded',
+                    start: { lat: 28.0645, lng: -82.4170 },
+                    end: { lat: 28.0625, lng: -82.4175 },
+                    pathCoords: [
+                        { lat: 28.0645, lng: -82.4170 },
+                        { lat: 28.0638, lng: -82.4173 },
+                        { lat: 28.0625, lng: -82.4175 }
+                    ],
+                    efficiency: 1.2,
+                    heat: 3.0,
+                    safety: 1.0,
+                    time_minutes: 4.5,
+                    safetyScore_day: 3.0,
+                    safetyScore_night: 5.0,
+                    heatScore_day: 3.0,
+                    heatScore_night: 2.5
+                },
+                seg_core_library_direct: {
+                    id: 'seg_core_library_direct',
+                    name: 'Core Walkway to Library - Direct',
+                    start: { lat: 28.0620, lng: -82.4150 },
+                    end: { lat: 28.0600, lng: -82.4135 },
+                    pathCoords: [
+                        { lat: 28.0620, lng: -82.4150 },
+                        { lat: 28.0610, lng: -82.4140 },
+                        { lat: 28.0600, lng: -82.4135 }
+                    ],
+                    efficiency: 1.0,
+                    heat: 8.0,
+                    safety: 1.5,
+                    time_minutes: 3.0,
+                    safetyScore_day: 5.0,
+                    safetyScore_night: 8.5,
+                    heatScore_day: 8.5,
+                    heatScore_night: 3.5
+                },
+                seg_core_library_shaded: {
+                    id: 'seg_core_library_shaded',
+                    name: 'Core Walkway to Library - Shaded',
+                    start: { lat: 28.0625, lng: -82.4175 },
+                    end: { lat: 28.0605, lng: -82.4155 },
+                    pathCoords: [
+                        { lat: 28.0625, lng: -82.4175 },
+                        { lat: 28.0615, lng: -82.4165 },
+                        { lat: 28.0605, lng: -82.4155 }
+                    ],
+                    efficiency: 1.1,
+                    heat: 3.5,
+                    safety: 1.0,
+                    time_minutes: 4.0,
+                    safetyScore_day: 3.5,
+                    safetyScore_night: 5.5,
+                    heatScore_day: 3.5,
+                    heatScore_night: 2.0
+                },
+                seg_core_library_loop_shaded: {
+                    id: 'seg_core_library_loop_shaded',
+                    name: 'Shaded Core to Library - Safe Loop',
+                    start: { lat: 28.0625, lng: -82.4175 },
+                    end: { lat: 28.0600, lng: -82.4160 },
+                    pathCoords: [
+                        { lat: 28.0625, lng: -82.4175 },
+                        { lat: 28.0610, lng: -82.4168 },
+                        { lat: 28.0600, lng: -82.4160 }
+                    ],
+                    efficiency: 1.2,
+                    heat: 3.5,
+                    safety: 0.8,
+                    time_minutes: 4.5,
+                    safetyScore_day: 2.5,
+                    safetyScore_night: 4.0,
+                    heatScore_day: 3.5,
+                    heatScore_night: 2.0
+                },
+                seg_enb_core_shaded: {
+                    id: 'seg_enb_core_shaded',
+                    name: 'ENB to Core Walkway - Shaded',
+                    start: { lat: 28.0570, lng: -82.4160 },
+                    end: { lat: 28.0585, lng: -82.4150 },
+                    pathCoords: [
+                        { lat: 28.0570, lng: -82.4160 },
+                        { lat: 28.0580, lng: -82.4155 },
+                        { lat: 28.0585, lng: -82.4150 }
+                    ],
+                    efficiency: 1.0,
+                    heat: 4.0,
+                    safety: 1.0,
+                    time_minutes: 2.5,
+                    safetyScore_day: 4.0,
+                    safetyScore_night: 6.0,
+                    heatScore_day: 4.0,
+                    heatScore_night: 2.5
+                },
+                seg_enb_core_roadside: {
+                    id: 'seg_enb_core_roadside',
+                    name: 'ENB to Roadside Walk - Direct',
+                    start: { lat: 28.0570, lng: -82.4160 },
+                    end: { lat: 28.0580, lng: -82.4140 },
+                    pathCoords: [
+                        { lat: 28.0570, lng: -82.4160 },
+                        { lat: 28.0575, lng: -82.4150 },
+                        { lat: 28.0580, lng: -82.4140 }
+                    ],
+                    efficiency: 0.9,
+                    heat: 9.0,
+                    safety: 2.5,
+                    time_minutes: 2.0,
+                    safetyScore_day: 7.0,
+                    safetyScore_night: 10.0,
+                    heatScore_day: 9.5,
+                    heatScore_night: 4.5
+                },
+                seg_core_rec_shaded: {
+                    id: 'seg_core_rec_shaded',
+                    name: 'Shaded Core South to Rec Center',
+                    start: { lat: 28.0585, lng: -82.4150 },
+                    end: { lat: 28.0590, lng: -82.4180 },
+                    pathCoords: [
+                        { lat: 28.0585, lng: -82.4150 },
+                        { lat: 28.0588, lng: -82.4165 },
+                        { lat: 28.0590, lng: -82.4180 }
+                    ],
+                    efficiency: 1.1,
+                    heat: 3.5,
+                    safety: 1.2,
+                    time_minutes: 3.5,
+                    safetyScore_day: 4.5,
+                    safetyScore_night: 6.5,
+                    heatScore_day: 3.5,
+                    heatScore_night: 2.0
+                },
+                seg_core_rec_exposed: {
+                    id: 'seg_core_rec_exposed',
+                    name: 'Roadside Walk to Rec Center - Exposed',
+                    start: { lat: 28.0580, lng: -82.4140 },
+                    end: { lat: 28.0595, lng: -82.4170 },
+                    pathCoords: [
+                        { lat: 28.0580, lng: -82.4140 },
+                        { lat: 28.0590, lng: -82.4155 },
+                        { lat: 28.0595, lng: -82.4170 }
+                    ],
+                    efficiency: 0.95,
+                    heat: 8.5,
+                    safety: 2.2,
+                    time_minutes: 3.0,
+                    safetyScore_day: 6.0,
+                    safetyScore_night: 9.0,
+                    heatScore_day: 8.5,
+                    heatScore_night: 4.0
+                },
+                seg_muma_core_shaded: {
+                    id: 'seg_muma_core_shaded',
+                    name: 'MUMA to Shaded Core',
+                    start: { lat: 28.0650, lng: -82.4125 },
+                    end: { lat: 28.0625, lng: -82.4175 },
+                    pathCoords: [
+                        { lat: 28.0650, lng: -82.4125 },
+                        { lat: 28.0635, lng: -82.4150 },
+                        { lat: 28.0625, lng: -82.4175 }
+                    ],
+                    efficiency: 1.3,
+                    heat: 3.0,
+                    safety: 1.0,
+                    time_minutes: 5.0,
+                    safetyScore_day: 3.5,
+                    safetyScore_night: 5.5,
+                    heatScore_day: 3.0,
+                    heatScore_night: 2.0
+                },
+                seg_muma_core_roadside: {
+                    id: 'seg_muma_core_roadside',
+                    name: 'MUMA to Core Walkway - Direct',
+                    start: { lat: 28.0650, lng: -82.4125 },
+                    end: { lat: 28.0620, lng: -82.4150 },
+                    pathCoords: [
+                        { lat: 28.0650, lng: -82.4125 },
+                        { lat: 28.0630, lng: -82.4140 },
+                        { lat: 28.0620, lng: -82.4150 }
+                    ],
+                    efficiency: 1.0,
+                    heat: 8.0,
+                    safety: 1.8,
+                    time_minutes: 4.0,
+                    safetyScore_day: 5.5,
+                    safetyScore_night: 8.0,
+                    heatScore_day: 8.0,
+                    heatScore_night: 3.5
+                }
+            },
+            journeys: {
+                jp_to_library: {
+                    mostSafe: ['seg_jp_core_shaded', 'seg_core_library_shaded'],
+                    mostEfficient: ['seg_jp_core_exposed', 'seg_core_library_direct'],
+                    mostComfortable: ['seg_jp_core_shaded', 'seg_core_library_loop_shaded']
+                },
+                jp_to_rec: {
+                    mostSafe: ['seg_jp_core_shaded', 'seg_core_rec_shaded'],
+                    mostEfficient: ['seg_jp_core_exposed', 'seg_core_rec_exposed'],
+                    mostComfortable: ['seg_jp_core_shaded', 'seg_core_rec_shaded']
+                },
+                enb_to_library: {
+                    mostSafe: ['seg_enb_core_shaded', 'seg_core_library_shaded'],
+                    mostEfficient: ['seg_enb_core_roadside', 'seg_core_library_direct'],
+                    mostComfortable: ['seg_enb_core_shaded', 'seg_core_library_shaded']
+                },
+                muma_to_library: {
+                    mostSafe: ['seg_muma_core_shaded', 'seg_core_library_loop_shaded'],
+                    mostEfficient: ['seg_muma_core_roadside', 'seg_core_library_direct'],
+                    mostComfortable: ['seg_muma_core_shaded', 'seg_core_library_shaded']
+                }
+            }
+        };
+
+        let map;
+        let currentPolyline = null;
+        let startMarker = null;
+        let endMarker = null;
+
+        let currentLat = DEFAULT_LAT;
+        let currentLon = DEFAULT_LON;
+
+        // Get user's location or use default
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        currentLat = position.coords.latitude;
+                        currentLon = position.coords.longitude;
+                        fetchWeather();
+                    },
+                    () => {
+                        // If geolocation fails, use default location
+                        fetchWeather();
+                    }
+                );
+            } else {
+                // Geolocation not supported, use default
+                fetchWeather();
+            }
+        }
+
+        // Fetch weather data from Open-Meteo API
+        async function fetchWeather() {
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${currentLat}&longitude=${currentLon}&current=temperature_2m,relative_humidity_2m&temperature_unit=fahrenheit&timezone=auto`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.current) {
+                    // Update temperature
+                    const tempElement = document.getElementById('temperature');
+                    const temp = data.current.temperature_2m;
+                    const tempUnit = data.current_units?.temperature_2m || '°C';
+                    // Use unit directly from API (it already includes the degree symbol)
+                    tempElement.textContent = `${temp} ${tempUnit}`;
+
+                    // Update humidity
+                    const humidityElement = document.getElementById('humidity');
+                    const humidity = data.current.relative_humidity_2m;
+                    humidityElement.textContent = `${humidity}%`;
+
+                    // Update date and time
+                    updateDateTime();
+                } else {
+                    throw new Error('No weather data available');
+                }
+            } catch (error) {
+                console.error('Error fetching weather:', error);
+                document.getElementById('temperature').textContent = 'Error';
+                document.getElementById('humidity').textContent = 'Error';
+                document.getElementById('datetime').textContent = 'Error';
+            }
+        }
+
+        // Update date and time
+        function updateDateTime() {
+            const datetimeElement = document.getElementById('datetime');
+            const now = new Date();
+            
+            const options = {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            };
+            
+            datetimeElement.textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        // Chat functionality
+        let chat = null;
+        const fullRouteData = JSON.stringify(WALKFLOW_DATA);
+
+        /**
+         * Initializes the Gemini Chat Session with system instructions.
+         */
+        function initChat() {
+            // Prepare system instructions with route data
+            const systemInstruction = `I am building a USF campus routing app. Here is the full data model for all routes and segments, including day/night safety scores and time. Scores are additive. Routes are calculated by summing the scores of their segments. Lower scores are better for Heat and Safety. The journey IDs are: jp_to_library, jp_to_rec, enb_to_library, muma_to_library.
+
+Data: ${fullRouteData}
+
+Your task is to answer user questions about the best route based on this data. You MUST refer to the journey IDs (jp_to_library, etc.) and calculate the total scores for the routes yourself based on the time context provided by the user (e.g., 'safest at 8 PM' means use the '_night' scores). When it's night time (after 6 PM or before 6 AM), use safetyScore_night and heatScore_night. Otherwise, use safetyScore_day and heatScore_day.
+
+***IMPORTANT OUTPUT INSTRUCTION:*** Your final output MUST be a single, user-friendly, non-technical sentence. NEVER show any calculation steps, scores, segment IDs, or the process of comparison. Simply state the conclusion. For example: "The safest route from MUMA to the Library is the Most Safe path, which uses shaded walkways and is the most secure choice."`;
+
+            // Initialize the model with system instruction
+            const model = genAI.getGenerativeModel({ 
+                model: 'gemini-2.0-flash-exp',
+                systemInstruction: systemInstruction
+            });
+
+            // Start chat session with empty history (first message must be from user)
+            chat = model.startChat({
+                history: []
+            });
+
+            // Set up event listeners for the chat input
+            const sendButton = document.getElementById('sendMessageButton');
+            const chatInput = document.getElementById('chatInput');
+            
+            if (sendButton) {
+                sendButton.addEventListener('click', sendMessage);
+            }
+            if (chatInput) {
+                chatInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        sendMessage();
+                    }
+                });
+            }
+        }
+
+        /**
+         * Handles sending a message, displaying it, and getting a response from Gemini.
+         */
+        async function sendMessage() {
+            const inputElement = document.getElementById('chatInput');
+            const chatWindow = document.getElementById('chatWindow');
+            const userText = inputElement.value.trim();
+
+            if (userText === '') return;
+
+            // 1. Display User Message
+            appendMessage(userText, 'user');
+            inputElement.value = '';
+
+            // 2. Display Bot Loading Message
+            const loadingMessageElement = appendMessage('Thinking...', 'bot');
+
+            try {
+                // 3. Send message to Gemini Chat service
+                if (!chat) {
+                    // Reinitialize if chat is null
+                    initChat();
+                }
+
+                const result = await chat.sendMessage(userText);
+                const response = await result.response;
+                const text = response.text();
+
+                // 4. Update the loading message with the actual response
+                loadingMessageElement.textContent = text;
+            } catch (error) {
+                console.error("Chat Error:", error);
+                loadingMessageElement.textContent = "Sorry, I had trouble connecting. Please check the console or verify your API key.";
+            }
+
+            // 5. Scroll to the bottom
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        /**
+         * Utility to append messages to the chat window.
+         */
+        function appendMessage(text, sender) {
+            const chatWindow = document.getElementById('chatWindow');
+            const p = document.createElement('p');
+            p.classList.add('chat-message', sender === 'user' ? 'user-message' : 'bot-message');
+            p.textContent = text;
+            chatWindow.appendChild(p);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+            return p;
+        }
+
+        // Initialize and set up auto-update
+        getLocation();
+        updateDateTime(); // Update immediately
+        
+        // Initialize chat when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initChat);
+        } else {
+            initChat();
+        }
+        
+        // Update weather every minute (60000ms)
+        setInterval(() => {
+            fetchWeather();
+        }, 60000);
+
+        // Update date/time every second for real-time clock
+        setInterval(() => {
+            updateDateTime();
+        }, 1000);
+
+        // Initialize Google Map
+        function initMap() {
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: { lat: 28.0600, lng: -82.4150 },
+                zoom: 16,
+                mapId: 'WALKFLOW_USF_ID', // Required for Advanced Markers
+                styles: [
+                    {
+                        featureType: 'all',
+                        elementType: 'geometry',
+                        stylers: [{ color: '#242424' }]
+                    },
+                    {
+                        featureType: 'all',
+                        elementType: 'labels.text.stroke',
+                        stylers: [{ color: '#000000' }]
+                    },
+                    {
+                        featureType: 'all',
+                        elementType: 'labels.text.fill',
+                        stylers: [{ color: '#ffffff' }]
+                    }
+                ]
+            });
+
+            // Attach event listener to Find Route button
+            // This ensures the function is defined before the listener is attached
+            const findRouteBtn = document.getElementById('findRouteBtn');
+            if (findRouteBtn) {
+                findRouteBtn.addEventListener('click', findAndDrawRoute);
+            }
+        }
+
+        /**
+         * Calls Gemini API to generate a user-friendly, comparative route summary.
+         * @param {string} journey The route name (e.g., 'jp_to_library').
+         * @param {string} selectedMode The mode the user chose (e.g., 'mostSafe').
+         * @param {object} allScores Object containing scores for 'mostEfficient', 'mostComfortable', and 'mostSafe'.
+         */
+        async function generateRouteSummary(journey, selectedMode, allScores) {
+            const journeyDisplay = journey.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            const modeDisplay = selectedMode.replace('most', '');
+            
+            // Determine the route names for better context
+            const journeyNames = {
+                'jp_to_library': 'Juniper-Poplar Housing to Library',
+                'jp_to_rec': 'Juniper-Poplar Housing to Rec Center',
+                'enb_to_library': 'Engineering Building to Library',
+                'muma_to_library': 'MUMA to Library'
+            };
+            const journeyName = journeyNames[journey] || journeyDisplay;
+            
+            const prompt = `You are the USF Campus Assistant. A user selected the '${modeDisplay}' route for the journey: ${journeyName}. 
+
+The route that minimizes the total 'Safety Score' (lower is better) is the 'Most Safe' route. The route that minimizes time is the 'Most Efficient' route. The route that minimizes heat exposure is the 'Most Comfortable' route.
+
+Here are the scores for all options for context (you will use these to determine which is best, but DO NOT mention the numbers):
+
+- Most Safe Route: Total Safety Score: ${allScores.mostSafe.totalSafety.toFixed(1)}, Time: ${allScores.mostSafe.totalTimeMinutes} min, Heat: ${allScores.mostSafe.totalHeat.toFixed(1)}
+- Most Efficient Route: Total Safety Score: ${allScores.mostEfficient.totalSafety.toFixed(1)}, Time: ${allScores.mostEfficient.totalTimeMinutes} min, Heat: ${allScores.mostEfficient.totalHeat.toFixed(1)}
+- Most Comfortable Route: Total Safety Score: ${allScores.mostComfortable.totalSafety.toFixed(1)}, Time: ${allScores.mostComfortable.totalTimeMinutes} min, Heat: ${allScores.mostComfortable.totalHeat.toFixed(1)}
+
+Your FINAL answer MUST be a single, encouraging, two-sentence response and MUST NOT include any mention of the numerical scores (${allScores[selectedMode].totalSafety.toFixed(1)}, ${allScores[selectedMode].totalTimeMinutes}, etc.) or segment IDs. 
+
+The response must:
+1. Directly answer what the user selected (e.g., "You've chosen the ${modeDisplay} route from ${journeyName}...")
+2. Provide a brief, non-technical description of the key tradeoff or benefit (e.g., "This route prioritizes [safety/efficiency/comfort] by using [shaded walkways/direct paths/well-lit areas], though it may [take slightly longer/be less comfortable/be less direct] compared to other options.").
+
+Focus on real-world implications, not numbers.`;
+
+            try {
+                const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
+                const result = await model.generateContent(prompt);
+                const response = await result.response;
+                const text = response.text();
+                
+                // Update only the Gemini description part
+                const geminiDescElement = document.getElementById('gemini-description');
+                if (geminiDescElement) {
+                    geminiDescElement.textContent = text;
+                } else {
+                    // Fallback if element doesn't exist
+                    document.getElementById('routeSummary').innerHTML += `<br><br>${text}`;
+                }
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                const geminiDescElement = document.getElementById('gemini-description');
+                if (geminiDescElement) {
+                    geminiDescElement.textContent = "Error generating comparison summary. Check your Gemini API key.";
+                } else {
+                    document.getElementById('routeSummary').textContent = "Error generating comparison summary. Check your Gemini API key.";
+                }
+            }
+        }
+
+        /**
+         * Calculates scores for a specific mode
+         * @param {Array} segmentIds Array of segment IDs for the mode
+         * @returns {Object} Object with totalEfficiency, totalHeat, totalSafety, totalTimeMinutes
+         */
+        function calculateModeScores(segmentIds) {
+            let totalEfficiency = 0;
+            let totalHeat = 0;
+            let totalSafety = 0;
+            let totalTimeMinutes = 0;
+
+            segmentIds.forEach(segmentId => {
+                const segment = WALKFLOW_DATA.segments[segmentId];
+                if (segment) {
+                    totalEfficiency += segment.efficiency;
+                    totalHeat += segment.heat;
+                    totalSafety += segment.safety;
+                    totalTimeMinutes += segment.time_minutes || 0;
+                }
+            });
+
+            return {
+                totalEfficiency,
+                totalHeat,
+                totalSafety,
+                totalTimeMinutes: parseFloat(totalTimeMinutes.toFixed(1))
+            };
+        }
+
+        /**
+         * Finds and draws the route based on selected journey and mode
+         */
+        async function findAndDrawRoute() {
+            if (!map) return;
+
+            const journeyId = document.getElementById('journeySelect').value;
+            const selectedMode = document.getElementById('modeSelect').value;
+            
+            const journey = WALKFLOW_DATA.journeys[journeyId];
+            if (!journey) {
+                console.error('Journey not found');
+                document.getElementById('routeSummary').textContent = 'Error: Journey not found.';
+                return;
+            }
+
+            // Calculate scores for ALL three modes
+            const allScores = {
+                mostEfficient: calculateModeScores(journey.mostEfficient || []),
+                mostComfortable: calculateModeScores(journey.mostComfortable || []),
+                mostSafe: calculateModeScores(journey.mostSafe || [])
+            };
+
+            // Get segment IDs for the selected mode
+            const selectedSegmentIds = journey[selectedMode];
+            if (!selectedSegmentIds || selectedSegmentIds.length === 0) {
+                console.error('No segments found for mode:', selectedMode);
+                document.getElementById('routeSummary').textContent = 'Error: No route found for selected mode.';
+                return;
+            }
+
+            const selectedScores = allScores[selectedMode];
+
+            // Import Advanced Marker library
+            const { AdvancedMarkerElement, PinElement } = await google.maps.importLibrary("marker");
+
+            // Clear previous polyline and markers
+            if (currentPolyline) {
+                currentPolyline.setMap(null);
+            }
+            if (startMarker) {
+                startMarker.map = null;
+            }
+            if (endMarker) {
+                endMarker.map = null;
+            }
+
+            // Get start and end coordinates from selected route
+            const firstSegment = WALKFLOW_DATA.segments[selectedSegmentIds[0]];
+            const lastSegment = WALKFLOW_DATA.segments[selectedSegmentIds[selectedSegmentIds.length - 1]];
+            
+            if (!firstSegment || !lastSegment) {
+                document.getElementById('routeSummary').textContent = 'Error: Could not find route segments.';
+                return;
+            }
+
+            const startCoords = firstSegment.pathCoords[0];
+            const endCoords = lastSegment.pathCoords[lastSegment.pathCoords.length - 1];
+
+            // Create custom Pin Elements for Start (A) and End (B)
+            // Pin for START (A) - USF Green with Gold border
+            const pinA = new PinElement({
+                background: '#006747', // USF Green
+                borderColor: '#FFC500', // USF Gold
+                glyphColor: 'white',
+                glyph: 'A'
+            });
+
+            // Pin for END (B) - USF Gold with Green border
+            const pinB = new PinElement({
+                background: '#FFC500', // USF Gold
+                borderColor: '#006747', // USF Green
+                glyphColor: 'black',
+                glyph: 'B'
+            });
+
+            // Create and display the new Advanced Markers
+            startMarker = new AdvancedMarkerElement({
+                position: startCoords,
+                map: map,
+                title: 'Starting Point',
+                content: pinA.element
+            });
+
+            endMarker = new AdvancedMarkerElement({
+                position: endCoords,
+                map: map,
+                title: 'Destination',
+                content: pinB.element
+            });
+
+            // Build path coordinates for the selected route
+            const allPathCoords = [];
+            selectedSegmentIds.forEach(segmentId => {
+                const segment = WALKFLOW_DATA.segments[segmentId];
+                if (segment && segment.pathCoords) {
+                    allPathCoords.push(...segment.pathCoords);
+                } else {
+                    console.warn('Segment not found:', segmentId);
+                }
+            });
+
+            if (allPathCoords.length === 0) {
+                document.getElementById('routeSummary').textContent = 'Error: Could not build route path.';
+                return;
+            }
+
+            // Draw polyline on map
+            currentPolyline = new google.maps.Polyline({
+                path: allPathCoords,
+                geodesic: true,
+                strokeColor: '#4FC3F7',
+                strokeOpacity: 1.0,
+                strokeWeight: 4,
+                map: map
+            });
+
+            // Fit map to show the route
+            const bounds = new google.maps.LatLngBounds();
+            allPathCoords.forEach(coord => {
+                bounds.extend(coord);
+            });
+            map.fitBounds(bounds);
+
+            // Update route summary with selected mode information
+            const journeyDisplay = journeyId.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            const modeDisplay = selectedMode.replace('most', '');
+            document.getElementById('routeSummary').innerHTML = `
+                <strong>Mode: ${modeDisplay} | Journey: ${journeyDisplay}</strong><br>
+                - <strong>Est. Time:</strong> ${selectedScores.totalTimeMinutes} minutes<br>
+                - <strong>Heat/Comfort Score:</strong> ${selectedScores.totalHeat.toFixed(1)}<br>
+                - <strong>Safety Score:</strong> ${selectedScores.totalSafety.toFixed(1)}<br>
+                <div id="gemini-description" style="margin-top: 10px;">Generating personalized route description...</div>
+            `;
+
+            // Generate route summary using Gemini API with comparative analysis
+            await generateRouteSummary(journeyId, selectedMode, allScores);
+        }
+
+        // Expose findAndDrawRoute globally so it can be accessed from initMap
+        window.findAndDrawRoute = findAndDrawRoute;
+
+        // Attach event listener when DOM is ready (backup in case initMap hasn't run yet)
+        document.addEventListener('DOMContentLoaded', () => {
+            const findRouteBtn = document.getElementById('findRouteBtn');
+            if (findRouteBtn && window.findAndDrawRoute) {
+                findRouteBtn.addEventListener('click', window.findAndDrawRoute);
+            }
+        });
+
+        // Initialize map when page loads
+        window.mapInitCallback = initMap;
+        if (typeof google !== 'undefined' && google.maps) {
+            initMap();
+        } else {
+            // If Google Maps loads after our script, use the callback
+            window.initMap = initMap;
+        }
+    </script>
+</body>
+</html>
+
